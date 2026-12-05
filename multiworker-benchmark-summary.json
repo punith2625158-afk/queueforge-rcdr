@@ -1,0 +1,86 @@
+{
+  "workers": 3,
+  "seeds_per_profile": 30,
+  "jobs_per_seed": 100,
+  "summary": {
+    "tight": {
+      "edf": {
+        "on_time_pct": 11.766666666666667,
+        "weighted": 1062,
+        "certificates": 0,
+        "changed": 0
+      },
+      "spt": {
+        "on_time_pct": 51.6,
+        "weighted": 4671,
+        "certificates": 0,
+        "changed": 0
+      },
+      "single": {
+        "on_time_pct": 22.3,
+        "weighted": 2279,
+        "certificates": 0,
+        "changed": 0
+      },
+      "multi": {
+        "on_time_pct": 21.5,
+        "weighted": 2106,
+        "certificates": 2170,
+        "changed": 422
+      }
+    },
+    "loose": {
+      "edf": {
+        "on_time_pct": 93.5,
+        "weighted": 8389,
+        "certificates": 0,
+        "changed": 0
+      },
+      "spt": {
+        "on_time_pct": 92.1,
+        "weighted": 8235,
+        "certificates": 0,
+        "changed": 0
+      },
+      "single": {
+        "on_time_pct": 95.83333333333333,
+        "weighted": 8715,
+        "certificates": 0,
+        "changed": 0
+      },
+      "multi": {
+        "on_time_pct": 96.56666666666666,
+        "weighted": 8687,
+        "certificates": 2975,
+        "changed": 147
+      }
+    },
+    "noisy": {
+      "edf": {
+        "on_time_pct": 82.36666666666666,
+        "weighted": 7385,
+        "certificates": 0,
+        "changed": 0
+      },
+      "spt": {
+        "on_time_pct": 85.96666666666667,
+        "weighted": 7708,
+        "certificates": 0,
+        "changed": 0
+      },
+      "single": {
+        "on_time_pct": 88.06666666666666,
+        "weighted": 8167,
+        "certificates": 0,
+        "changed": 0
+      },
+      "multi": {
+        "on_time_pct": 88.66666666666667,
+        "weighted": 8031,
+        "certificates": 2929,
+        "changed": 313
+      }
+    }
+  },
+  "note": "Aggregate measured local results; regenerate detailed records with python -m scripts.benchmark_multi."
+}

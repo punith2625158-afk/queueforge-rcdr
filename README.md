@@ -1,4 +1,4 @@
-# QueueForge 2.0 — RCDR
+# QueueForge 2.1 | RCDR
 
 **Robust counterfactual task scheduling engine with uncertainty-aware deadline optimization and replay-verifiable decisions.**
 
@@ -10,7 +10,7 @@
 
 [Overview](#overview) · [Architecture](#architecture) · [RCDR](#rcdr-scheduling) · [Benchmarks](#benchmark-results) · [Roadmap](#roadmap)
 
-> **Repository status:** Documentation published; source code, tests and benchmark artifacts are pending upload. The results below describe the locally developed prototype, not a GitHub Actions run.
+> **Repository status:** Source, dashboard, automated tests and benchmark summaries published. 21 automated tests passed in the local package. GitHub Actions execution has not been confirmed.
 
 ## Overview
 
@@ -62,9 +62,9 @@ The local prototype was evaluated using 150 synthetic workload runs (50 seeds pe
 
 The metric is the proportion of tasks completed by their soft deadline. RCDR improves on EDF by **8.91 percentage points** under noisy runtime estimates, but shortest-processing-time scheduling outperforms RCDR in the overloaded profile.
 
-These are synthetic single-slot simulation results, not production throughput measurements. The local prototype passed 19 automated tests; repository CI verification is pending source upload.
+These are synthetic single-slot simulation results, not production throughput measurements. The v2.0 local prototype passed 19 automated tests; v2.1 passed 21. Repository CI status is not yet confirmed.
 
-## Planned repository structure
+## Repository structure
 
 ```text
 queueforge-rcdr/
@@ -81,7 +81,7 @@ queueforge-rcdr/
 └── README.md
 ```
 
-## Quick start (after source upload)
+## Quick start
 
 With Docker Desktop running:
 
@@ -92,7 +92,7 @@ docker compose up --build --scale worker=3
 - Dashboard: http://localhost:8000
 - API documentation: http://localhost:8000/docs
 
-To reproduce the algorithm demonstration and benchmark after installing the Python development dependencies:
+Install dependencies with `python -m pip install -r requirements-dev.txt`. To reproduce the algorithm demonstration and benchmarks:
 
 ```bash
 python -m scripts.demo_rcdr
@@ -105,7 +105,7 @@ python -m pytest -q
 - [x] Local durable queue and worker engine
 - [x] Counterfactual scheduler and replayable audit records
 - [x] Local reliability tests and synthetic benchmark
-- [ ] Publish complete source and enable repository CI
+- [x] Publish complete source and CI configuration
 - [ ] Calibrate uncertainty models from historical runtimes
 - [ ] Evaluate real workload traces and multi-worker forecasts
 - [ ] Add PostgreSQL, authentication and production observability
@@ -113,3 +113,28 @@ python -m pytest -q
 ## Limitations
 
 The prototype uses SQLite for single-host execution. Runtime estimates are client-provided, scheduling forecasts model one execution slot, and authentication is not enabled. The decision guard applies only to tested scenarios, not all possible outcomes. Docker execution and browser interaction remain unverified. Do not deploy this prototype as a public production service without appropriate security and reliability improvements.
+
+## Experimental v2.1: multi-worker rescue certificates
+
+`queueforge.multiworker.choose_multi` forecasts a ready-job window using multiple estimated worker availability times. An alternative must preserve or increase the weighted on-time score of EDF in every enumerated runtime scenario and preserve every priority-3-or-higher job that EDF would finish on time in each scenario. `verify_certificate` deterministically recomputes the certificate, including per-scenario job sets. This verifies consistency and the finite-scenario inequalities, not authenticity, cryptographic integrity, or real-world deadlines. Running workers' estimated completion times and the ready window are fixed in each forecast. Future arrivals and real runtime deviations may invalidate predictions. The live queue continues using the original single-slot policy; this extension is an independent research simulator, not deployed dispatch logic.
+
+Run `python -m scripts.benchmark_multi` to generate detailed `multiworker-benchmark.json` records. Aggregate measured results are included in `multiworker-benchmark-summary.json`. In 90 synthetic workloads with 100 jobs each and three workers, the multi-worker policy produced 8,074 replay-verified dispatch certificates.
+
+| Workload | EDF | Single-slot RCDR | Multi-slot RCDR | SPT |
+|---|---:|---:|---:|---:|
+| Tight | 11.77% | 22.30% | 21.50% | 51.60% |
+| Loose | 93.50% | 95.83% | 96.57% | 92.10% |
+| Noisy | 82.37% | 88.07% | 88.67% | 85.97% |
+
+Weighted realized completion declined relative to single-slot RCDR in all three profiles. The protected-priority guarantee applies to modeled forecasts only. 21 automated tests passed locally.
+
+Related research includes [robust parallel-machine scheduling with dominance rules](https://www.sciencedirect.com/science/article/abs/pii/S0305054811002802) and [distributionally robust parallel-machine scheduling](https://www.sciencedirect.com/science/article/pii/S030505482400248X). No novelty or patentability is claimed.
+
+### Run without Docker
+
+```bash
+python -m pip install -r requirements-dev.txt
+python -m uvicorn queueforge.api:create_app --factory --host 127.0.0.1 --port 8000
+```
+
+In a second terminal, run `python -m queueforge.worker`. Open http://127.0.0.1:8000/ and http://127.0.0.1:8000/docs. The default database is `data/queueforge.db`; all processes must share the same path. The system uses at-least-once execution, not exactly-once side effects. Keep the unauthenticated console local.

@@ -1,0 +1,9 @@
+{
+  "jobs": 1000,
+  "workers": 4,
+  "submit_seconds": 2.115,
+  "processing_seconds": 1.858,
+  "jobs_per_second": 538.1,
+  "successful": 1000,
+  "claims": 1000
+}

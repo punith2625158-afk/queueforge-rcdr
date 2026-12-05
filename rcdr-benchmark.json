@@ -1,0 +1,132 @@
+{
+  "seeds_per_profile": 50,
+  "jobs_per_seed": 80,
+  "profiles": {
+    "tight": {
+      "priority": {
+        "on_time_pct": 13.88,
+        "weighted_on_time": 2244,
+        "mean_wait_seconds": 77.93,
+        "changed": 0,
+        "wins_vs_edf": 50,
+        "losses_vs_edf": 0
+      },
+      "edf": {
+        "on_time_pct": 5.92,
+        "weighted_on_time": 692,
+        "mean_wait_seconds": 77.48,
+        "changed": 0,
+        "wins_vs_edf": 0,
+        "losses_vs_edf": 0
+      },
+      "spt": {
+        "on_time_pct": 24.18,
+        "weighted_on_time": 2927,
+        "mean_wait_seconds": 70.44,
+        "changed": 0,
+        "wins_vs_edf": 50,
+        "losses_vs_edf": 0
+      },
+      "nominal_only": {
+        "on_time_pct": 18.4,
+        "weighted_on_time": 2490,
+        "mean_wait_seconds": 77.24,
+        "changed": 572,
+        "wins_vs_edf": 50,
+        "losses_vs_edf": 0
+      },
+      "rcdr": {
+        "on_time_pct": 18.95,
+        "weighted_on_time": 2557,
+        "mean_wait_seconds": 77.1,
+        "changed": 599,
+        "wins_vs_edf": 50,
+        "losses_vs_edf": 0
+      }
+    },
+    "loose": {
+      "priority": {
+        "on_time_pct": 88.08,
+        "weighted_on_time": 11082,
+        "mean_wait_seconds": 7.15,
+        "changed": 0,
+        "wins_vs_edf": 15,
+        "losses_vs_edf": 33
+      },
+      "edf": {
+        "on_time_pct": 92,
+        "weighted_on_time": 11003,
+        "mean_wait_seconds": 6.79,
+        "changed": 0,
+        "wins_vs_edf": 0,
+        "losses_vs_edf": 0
+      },
+      "spt": {
+        "on_time_pct": 92.42,
+        "weighted_on_time": 11010,
+        "mean_wait_seconds": 5.31,
+        "changed": 0,
+        "wins_vs_edf": 16,
+        "losses_vs_edf": 30
+      },
+      "nominal_only": {
+        "on_time_pct": 95.33,
+        "weighted_on_time": 11506,
+        "mean_wait_seconds": 6.65,
+        "changed": 174,
+        "wins_vs_edf": 27,
+        "losses_vs_edf": 0
+      },
+      "rcdr": {
+        "on_time_pct": 95.62,
+        "weighted_on_time": 11525,
+        "mean_wait_seconds": 6.63,
+        "changed": 193,
+        "wins_vs_edf": 27,
+        "losses_vs_edf": 1
+      }
+    },
+    "noisy": {
+      "priority": {
+        "on_time_pct": 77.75,
+        "weighted_on_time": 10100,
+        "mean_wait_seconds": 12.31,
+        "changed": 0,
+        "wins_vs_edf": 31,
+        "losses_vs_edf": 16
+      },
+      "edf": {
+        "on_time_pct": 77.67,
+        "weighted_on_time": 9287,
+        "mean_wait_seconds": 11.74,
+        "changed": 0,
+        "wins_vs_edf": 0,
+        "losses_vs_edf": 0
+      },
+      "spt": {
+        "on_time_pct": 84.83,
+        "weighted_on_time": 10113,
+        "mean_wait_seconds": 8.99,
+        "changed": 0,
+        "wins_vs_edf": 35,
+        "losses_vs_edf": 15
+      },
+      "nominal_only": {
+        "on_time_pct": 85.95,
+        "weighted_on_time": 10484,
+        "mean_wait_seconds": 11.53,
+        "changed": 418,
+        "wins_vs_edf": 40,
+        "losses_vs_edf": 0
+      },
+      "rcdr": {
+        "on_time_pct": 86.58,
+        "weighted_on_time": 10527,
+        "mean_wait_seconds": 11.53,
+        "changed": 442,
+        "wins_vs_edf": 41,
+        "losses_vs_edf": 0
+      }
+    }
+  }
+}
