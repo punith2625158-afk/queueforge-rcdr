@@ -62,7 +62,7 @@ def choose(jobs, now, robust=True):
 
 def verify(decision):
     """Replay the saved forecast; verifies consistency, not authenticity or real-world outcomes."""
-    if decision.get('policy') not in ('rcdr','nominal_only'):
+    if not isinstance(decision,dict) or decision.get('policy') not in ('rcdr','nominal_only'):
         return False
     try:
         _, rebuilt = choose(decision['snapshot'], decision['decision_time'],

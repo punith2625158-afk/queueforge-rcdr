@@ -47,7 +47,7 @@ def create_app(db_path=None):
         return public(job)
 
     @app.get('/api/jobs')
-    def jobs(state:State|None=None,limit:int=Query(50,ge=1,le=100),before_at:float|None=None,before_id:str|None=None):
+    def jobs(state:State|None=None,limit:int=Query(50,ge=1,le=100),before_at:float|None=Query(default=None,allow_inf_nan=False),before_id:str|None=None):
         if (before_at is None) != (before_id is None):
             raise HTTPException(422,'Provide both cursor fields')
         rows = store.list(state,limit+1,(before_at,before_id) if before_at is not None else None)

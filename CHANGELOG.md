@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.1
+- Validate direct store submissions, idempotency keys, worker leases and API cursors.
+- Handle malformed scheduler verification inputs.
+- Add seven regression cases; preserve historical benchmark results.
+
+
 ## 2.1
 
 - Added experimental multi-worker scenario forecasts and replay-verifiable rescue certificates.

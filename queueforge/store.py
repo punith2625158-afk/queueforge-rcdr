@@ -7,6 +7,7 @@ import uuid
 from contextlib import contextmanager
 from pathlib import Path
 from .scheduler import choose, HORIZON, MAX_READY_WAIT
+from .tasks import validate
 
 STATES = ('queued', 'running', 'succeeded', 'dead', 'cancelled')
 
@@ -86,6 +87,13 @@ class Store:
 
     def submit(self, kind, payload, priority=0, max_attempts=3, idem_key=None, now=None, deadline_seconds=None, estimate_seconds=None):
         now = time.time() if now is None else now
+        if not math.isfinite(now): raise ValueError("now must be finite")
+        if type(priority) is not int or not 0<=priority<=10 or type(max_attempts) is not int or not 1<=max_attempts<=10:
+            raise ValueError("invalid priority or max_attempts")
+        if idem_key is not None and (not isinstance(idem_key,str) or not idem_key.strip() or len(idem_key)>128):
+            raise ValueError("idempotency key must be nonblank and at most 128 characters")
+        if not isinstance(payload,dict): raise ValueError("payload must be an object")
+        validate(kind,payload)
         encoded = json.dumps(payload, sort_keys=True, separators=(',',':'), allow_nan=False)
         for name, value, maximum in [('deadline_seconds',deadline_seconds,86400),('estimate_seconds',estimate_seconds,3600)]:
             if value is not None and (not math.isfinite(value) or not 0 < value <= maximum):
@@ -140,6 +148,8 @@ class Store:
 
     def claim(self, worker, lease_seconds=15, now=None):
         now = time.time() if now is None else now
+        if not math.isfinite(now) or not math.isfinite(lease_seconds) or lease_seconds<=0:
+            raise ValueError("finite clock and positive finite lease required")
         with self.write() as c:
             expired = c.execute("SELECT * FROM jobs WHERE state='running' AND lease_until<=? ORDER BY lease_until LIMIT 100",(now,)).fetchall()
             for row in expired:
@@ -168,6 +178,8 @@ class Store:
 
     def heartbeat(self,job_id,token,lease_seconds=15,now=None):
         now = time.time() if now is None else now
+        if not math.isfinite(now) or not math.isfinite(lease_seconds) or lease_seconds<=0:
+            raise ValueError("finite clock and positive finite lease required")
         with self.write() as c:
             return c.execute("UPDATE jobs SET lease_until=?,updated_at=? WHERE id=? AND state='running' AND lease_token=? AND lease_until>?",(now+lease_seconds,now,job_id,token,now)).rowcount == 1
 

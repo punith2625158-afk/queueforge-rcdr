@@ -138,3 +138,7 @@ python -m uvicorn queueforge.api:create_app --factory --host 127.0.0.1 --port 80
 ```
 
 In a second terminal, run `python -m queueforge.worker`. Open http://127.0.0.1:8000/ and http://127.0.0.1:8000/docs. The default database is `data/queueforge.db`; all processes must share the same path. The system uses at-least-once execution, not exactly-once side effects. Keep the unauthenticated console local.
+
+## v2.1.1 reliability patch
+
+Store submissions now validate task payloads, priority, retry limits, finite timestamps and nonblank idempotency keys even when called directly. Worker claims and heartbeats reject nonpositive or nonfinite leases; pagination rejects nonfinite cursor timestamps; malformed decision records no longer crash the single-slot verifier. Seven new regression cases bring the local test count to 28. Earlier benchmark records are historical and have not been rerun for this patch. The unauthenticated local-only deployment and at-least-once side-effect limitations remain.
