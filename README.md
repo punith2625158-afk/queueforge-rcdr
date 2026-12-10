@@ -10,7 +10,7 @@
 
 [Overview](#overview) · [Architecture](#architecture) · [RCDR](#rcdr-scheduling) · [Benchmarks](#benchmark-results) · [Roadmap](#roadmap)
 
-> **Repository status:** Source, dashboard, automated tests and benchmark summaries published. 21 automated tests passed in the local package. GitHub Actions execution has not been confirmed.
+> **Repository status:** Source, dashboard, automated tests and benchmark summaries published. 21 automated tests passed in the local package. [GitHub Actions Tests](https://github.com/punith2625158-afk/queueforge-rcdr/actions/runs/47493884245) passed on `b1095bc`.
 
 ## Overview
 
