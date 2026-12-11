@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Literal
 from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException, Query, Response
 from fastapi.staticfiles import StaticFiles
+from starlette.responses import JSONResponse
 from pydantic import BaseModel, Field, ConfigDict
 from .store import Store, Conflict
 from .tasks import validate
@@ -19,6 +20,41 @@ class JobRequest(BaseModel):
     deadline_seconds: float | None = Field(default=None,gt=0,le=86400,allow_inf_nan=False)
     estimate_seconds: float | None = Field(default=None,gt=0,le=3600,allow_inf_nan=False)
 
+class BoundedJobBody:
+    """Limit JSON submission size before the framework parses it, including chunked bodies."""
+    def __init__(self, app, max_bytes=262144):
+        self.app=app
+        self.max_bytes=max_bytes
+
+    async def __call__(self, scope, receive, send):
+        if scope['type']!='http' or scope.get('method')!='POST' or scope.get('path')!='/api/jobs':
+            await self.app(scope,receive,send)
+            return
+        chunks=[]
+        total=0
+        while True:
+            message=await receive()
+            if message['type']=='http.disconnect':
+                return
+            if message['type']!='http.request':
+                continue
+            chunk=message.get('body',b'')
+            total+=len(chunk)
+            if total>self.max_bytes:
+                await JSONResponse({'detail':'Job request too large'},status_code=413)(scope,receive,send)
+                return
+            if chunk:chunks.append(chunk)
+            if not message.get('more_body',False):break
+        body=b''.join(chunks)
+        pending=True
+        async def replay():
+            nonlocal pending
+            if pending:
+                pending=False
+                return {'type':'http.request','body':body,'more_body':False}
+            return await receive()
+        await self.app(scope,replay,send)
+
 State = Literal['queued','running','succeeded','dead','cancelled']
 
 def public(job):
@@ -26,6 +62,7 @@ def public(job):
 
 def create_app(db_path=None):
     app = FastAPI(title='QueueForge',version='2.0.0')
+    app.add_middleware(BoundedJobBody)
     store = Store(db_path or os.environ.get('QUEUEFORGE_DB','data/queueforge.db'))
     app.state.store = store
     token = os.environ.get('QUEUEFORGE_API_TOKEN')
