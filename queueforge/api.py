@@ -1,8 +1,9 @@
 import os
 import json
+import secrets
 from pathlib import Path
 from typing import Literal
-from fastapi import FastAPI, Header, HTTPException, Query, Response
+from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException, Query, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ConfigDict
 from .store import Store, Conflict
@@ -27,6 +28,18 @@ def create_app(db_path=None):
     app = FastAPI(title='QueueForge',version='2.0.0')
     store = Store(db_path or os.environ.get('QUEUEFORGE_DB','data/queueforge.db'))
     app.state.store = store
+    token = os.environ.get('QUEUEFORGE_API_TOKEN')
+    if token is not None and (len(token) < 32 or not token.isascii() or any(ch.isspace() for ch in token)):
+        raise ValueError('QUEUEFORGE_API_TOKEN must be at least 32 non-whitespace ASCII characters')
+
+    def require_operator(authorization: str | None = Header(default=None)):
+        if token is None:
+            return  # Explicitly local, backward-compatible mode.
+        supplied = authorization or ''
+        if not secrets.compare_digest(supplied.encode('utf-8'), ('Bearer ' + token).encode('ascii')):
+            raise HTTPException(401, 'Operator token required', headers={'WWW-Authenticate':'Bearer'})
+
+    api = APIRouter(dependencies=[Depends(require_operator)])
 
     @app.get('/health')
     def health():
@@ -34,7 +47,7 @@ def create_app(db_path=None):
             c.execute('SELECT 1').fetchone()
         return {'status':'ok'}
 
-    @app.post('/api/jobs',status_code=201)
+    @api.post('/api/jobs',status_code=201)
     def submit(body:JobRequest,response:Response,idempotency_key:str|None=Header(default=None,max_length=128)):
         try:
             validate(body.kind,body.payload)
@@ -46,7 +59,7 @@ def create_app(db_path=None):
         response.status_code = 201 if created else 200
         return public(job)
 
-    @app.get('/api/jobs')
+    @api.get('/api/jobs')
     def jobs(state:State|None=None,limit:int=Query(50,ge=1,le=100),before_at:float|None=Query(default=None,allow_inf_nan=False),before_id:str|None=None):
         if (before_at is None) != (before_id is None):
             raise HTTPException(422,'Provide both cursor fields')
@@ -55,18 +68,18 @@ def create_app(db_path=None):
         cursor = {'before_at':rows[-1]['created_at'],'before_id':rows[-1]['id']} if more else None
         return {'items':[public(j) for j in rows],'next_cursor':cursor}
 
-    @app.get('/api/jobs/{job_id}')
+    @api.get('/api/jobs/{job_id}')
     def get(job_id:str):
         job=store.get(job_id)
         if job is None: raise HTTPException(404,'Job not found')
         return public(job)
 
-    @app.get('/api/jobs/{job_id}/events')
+    @api.get('/api/jobs/{job_id}/events')
     def history(job_id:str):
         if store.get(job_id) is None: raise HTTPException(404,'Job not found')
         return store.history(job_id)
 
-    @app.get('/api/jobs/{job_id}/decisions')
+    @api.get('/api/jobs/{job_id}/decisions')
     def decisions(job_id:str):
         if store.get(job_id) is None: raise HTTPException(404,'Job not found')
         items=[]
@@ -83,14 +96,15 @@ def create_app(db_path=None):
         if job is None: raise HTTPException(404,'Job not found')
         return public(job)
 
-    @app.post('/api/jobs/{job_id}/cancel')
+    @api.post('/api/jobs/{job_id}/cancel')
     def cancel(job_id:str): return transition(job_id,store.cancel)
 
-    @app.post('/api/jobs/{job_id}/replay')
+    @api.post('/api/jobs/{job_id}/replay')
     def replay(job_id:str): return transition(job_id,store.replay)
 
-    @app.get('/api/metrics')
+    @api.get('/api/metrics')
     def metrics(): return store.metrics()
 
+    app.include_router(api)
     app.mount('/',StaticFiles(directory=Path(__file__).parent/'static',html=True),name='dashboard')
     return app
