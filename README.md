@@ -112,7 +112,7 @@ python -m pytest -q
 
 ## Limitations
 
-The prototype uses SQLite for single-host execution. Runtime estimates are client-provided, scheduling forecasts model one execution slot, and authentication is not enabled. The decision guard applies only to tested scenarios, not all possible outcomes. Docker execution and browser interaction remain unverified. Do not deploy this prototype as a public production service without appropriate security and reliability improvements.
+The prototype uses SQLite for single-host execution. Runtime estimates are client-provided, scheduling forecasts model one execution slot, and shared operator authentication is optional. The decision guard applies only to tested scenarios, not all possible outcomes. Docker execution and browser interaction remain unverified. Do not deploy this prototype as a public production service without appropriate security and reliability improvements.
 
 ## Experimental v2.1: multi-worker rescue certificates
 
@@ -141,4 +141,10 @@ In a second terminal, run `python -m queueforge.worker`. Open http://127.0.0.1:8
 
 ## v2.1.1 reliability patch
 
-Store submissions now validate task payloads, priority, retry limits, finite timestamps and nonblank idempotency keys even when called directly. Worker claims and heartbeats reject nonpositive or nonfinite leases; pagination rejects nonfinite cursor timestamps; malformed decision records no longer crash the single-slot verifier. Seven new regression cases bring the local test count to 28. Earlier benchmark records are historical and have not been rerun for this patch. The unauthenticated local-only deployment and at-least-once side-effect limitations remain.
+Store submissions now validate task payloads, priority, retry limits, finite timestamps and nonblank idempotency keys even when called directly. Worker claims and heartbeats reject nonpositive or nonfinite leases; pagination rejects nonfinite cursor timestamps; malformed decision records no longer crash the single-slot verifier. Seven new regression cases bring the local test count to 28. Earlier benchmark records are historical and have not been rerun for this patch. The local-only deployment and at-least-once side-effect limitations remain.
+
+## Operator authentication
+
+Set the process environment variable `QUEUEFORGE_API_TOKEN` to a random token before starting the API (or Docker Compose). Generate one locally with `python -c "import secrets; print(secrets.token_urlsafe(32))"`. Do not commit or share it. The token must contain at least 32 non-whitespace ASCII characters; an explicitly empty or invalid token prevents startup. Use the dashboard's operator token field or the HTTP Authorization: Bearer header for every /api/ operation. The dashboard keeps the token only in page memory. Health and static documentation remain public; API calls without the configured token receive 401. Leaving the environment variable unset retains unauthenticated local development mode. This is a shared operator credential, not user-specific identity, authorization, rate limiting or a production security boundary. Keep the listener on loopback; remote deployment would additionally require HTTPS and a reviewed access-control design.
+
+Run `python -m pytest -q` and check the latest CI run for regression results.
